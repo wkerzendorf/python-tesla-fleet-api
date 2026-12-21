@@ -33,7 +33,7 @@ from tesla_fleet_api.exceptions import (
     SigningDisabled,
     TeslaFleetError,
     WhitelistOperationStatus,
-    # TeslaFleetMessageFaultInvalidSignature,
+    TeslaFleetMessageFaultInvalidSignature,
     TeslaFleetMessageFaultIncorrectEpoch,
     TeslaFleetMessageFaultInvalidTokenOrCounter,
 )
@@ -708,7 +708,7 @@ class Commands(ABC, Vehicle[CommandParentT], Generic[CommandParentT]):
     ) -> dict[str, Any]:
         """Serialize a message and send to the signed command endpoint.
 
-        On a WAIT status or an epoch/token fault, this re-signs and re-sends
+        On a WAIT status or a signature/epoch/token fault, this re-signs and re-sends
         the identical command (bounded at 3 attempts) - for a non-idempotent
         command that window can apply it twice if the first attempt actually
         executed despite the WAIT/fault reply.
@@ -738,7 +738,7 @@ class Commands(ABC, Vehicle[CommandParentT], Generic[CommandParentT]):
                 confirm_broadcast=confirm_broadcast,
             )
         except (
-            # TeslaFleetMessageFaultInvalidSignature,
+            TeslaFleetMessageFaultInvalidSignature,
             TeslaFleetMessageFaultIncorrectEpoch,
             TeslaFleetMessageFaultInvalidTokenOrCounter,
         ) as e:
